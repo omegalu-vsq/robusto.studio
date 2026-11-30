@@ -11,9 +11,9 @@ navigation, et 700 pour les titres des projets. DM Sans est utilisée pour les
 textes et les lettrages des projets sans logo restent monospace. Les polices
 sont servies localement.
 
-Les treize projets sont regroupés dans `src/data/projects.js`. Chaque projet
+Les projets sont regroupés dans `src/data/projects.js`. Chaque projet
 dispose de son nom, sa description, sa date, ses technologies et son domaine.
-Le site commence directement par les projets. Neuf projets principaux sont
+Le site commence directement par les projets. Les projets principaux sont
 suivis de quatre « Projets divers », introduits par un bandeau vert profond et
 présentés dans un bloc ivoire sur fond sauge. Le nom, la présentation et le CV
 sont regroupés dans la section « À propos », après les projets.
@@ -26,6 +26,18 @@ fond de leur section. `tone` adapte la couleur de toute la section au contraste
 du logo (`cream`, `sage` ou `dark`). Les projets sans logo partagent un lettrage
 monospace. Le logo IVoK Editor est limité à 200 px de large.
 Les filtres et les aperçus de médias sont fonctionnels au clavier.
+Une petite bulle EN/FR, placée à gauche du menu en haut à droite, bascule la
+langue du site. Son fond prolonge le même contour SVG que le menu, avec un
+raccord tangent recalculé au redimensionnement et au scroll. Le français reste la langue par défaut ; le choix est mémorisé
+localement. La bascule conserve les ancres, le filtre actif, la position du
+carrousel et les lecteurs vidéo. Les textes français restent dans leurs sources
+actuelles ; leurs traductions anglaises sont dans `src/i18n/translations.js`.
+Pour un nouveau projet, ajouter aussi son entrée dans `englishProjects`, en
+conservant le même `id`. Les catégories gardent leurs identifiants français
+pour filtrer les mêmes projets dans les deux langues. Les descriptions YouTube
+anglaises sont conservées dans `public/youtube/en/` et se mettent à jour
+manuellement après une modification de leur version française. Les PDF et les
+vidéos restent dans leur langue d’origine.
 Les filtres utilisent deux blobs SVG mobiles : vert profond pour la sélection,
 sauge pour le survol ou le focus au clavier. Quatre grandes courbes arrondies
 se déforment continuellement, même lorsque le pointeur reste immobile.
@@ -87,9 +99,7 @@ respectent la préférence de réduction des mouvements.
 ### Mettre à jour les projets et les médias
 
 Les fichiers fournis dans `assets/img/` et `assets/pdf/` sont importés dans
-`src/data/projects.js` et inclus automatiquement dans le build. Les huit logos
-correspondent à Fastlane, MétroGL, ChromAura, IVoK Signals, Awaken Memory,
-Sudoku Solver, CATARACTOR et IVoK Editor. Le cadrage `logoFrame` retire uniquement
+`src/data/projects.js` et inclus automatiquement dans le build. Le cadrage `logoFrame` retire uniquement
 les marges transparentes à l’affichage ; les PNG originaux sont conservés. Les sections
 Fastlane et Sudoku Solver sont ivoire, Awaken Memory est sauge et CATARACTOR
 est vert profond pour faire ressortir leurs logos.
@@ -100,7 +110,9 @@ issu de [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:LaTeX_logo.s
 Les manuels PDF sont associés à Fastlane, MétroGL et ChromAura, les rapports à Awaken
 Memory (Anluda Games) et Sudoku Solver (Sudo Pacman), et `Projet_TYPO.pdf` à
 l’étude typographique.
-Les slides de Fastlane, MétroGL et IVoK Signals sont accessibles par le bouton « Présentation ».
+Les slides de Fastlane, MétroGL, MétroGL 2 et IVoK Signals sont accessibles par le bouton « Présentation ».
+MétroGL 2 suit directement MétroGL dans « Synthèse d’image », avec la même teinte
+sauge, une vidéo intégrée et une ancre dédiée `#metrogl-2`.
 
 Chaque vidéo YouTube possède un bouton pour afficher puis replier sa description.
 Les descriptions complètes sont synchronisées depuis les pages publiques YouTube

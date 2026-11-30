@@ -1,0 +1,5 @@
+{
+  "videoId": "_Zywu5EYRPg",
+  "title": "Fastlane Engine (nobody here) — EPITA IMAGE 2027",
+  "description": "Technical demonstration of Fastlane Engine, designed to calculate and display so-called “pseudo-3D” roads. The engine can display bends, hills (which are not very visible here), decorative sprites outside the road and multiple sky/background layers, whose scrolling speeds can be adjusted according to the bends.\n\nThe theme of this demo is inspired by the following video: https://youtu.be/-RFunvF0mDw. The music is also taken from it.\n\nI used Codex to help create the assets, but the engine system and its code are written by hand. Source code: https://github.com/omegalu-vsq/fastlane.\n\nStudent project completed at EPITA in the second year of the engineering cycle for the ISIM course, taught by Jonathan Fabrizio."
+}

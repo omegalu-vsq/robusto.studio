@@ -61,12 +61,14 @@
 }
 .header-corner-fill {
   fill: var(--island-surface);
-  transition: d 320ms ease-out;
 }
 .header-corner-edge {
   fill: none;
   stroke: var(--island-edge);
   stroke-width: 1;
+}
+/* The menu path already follows the animated dimensions measured in SiteHeader. */
+.header-corner-brand :is(.header-corner-fill, .header-corner-edge) {
   transition: d 320ms ease-out;
 }
 .header-corner-brand .header-corner-shape {
@@ -135,6 +137,43 @@
   );
   letter-spacing: 0.02em;
 }
+.header-menu {
+  --language-shift: 5px;
+  --language-inset: 18px;
+  --nav-padding-left: calc(30px - 6px * var(--header-progress));
+  --nav-link-padding: calc(20px - 4px * var(--header-progress));
+  flex-shrink: 0;
+}
+.language-toggle {
+  position: absolute;
+  top: 0;
+  right: calc(100% - var(--language-inset) - var(--language-shift));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: calc(44px - 7px * var(--header-progress));
+  border: 0;
+  padding: 0 0 4px 5px;
+  background: transparent;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  pointer-events: auto;
+  transition: height 180ms ease-out, right 180ms ease-out;
+}
+.language-toggle span {
+  position: relative;
+  transition: transform 180ms ease;
+}
+.language-toggle:hover span {
+  transform: scale(1.08);
+}
+.language-toggle:focus-visible {
+  outline-offset: -6px;
+  border-radius: 50%;
+}
 .site-header nav {
   display: flex;
   flex-direction: column;
@@ -146,7 +185,7 @@
   padding: calc(14px - 4px * var(--header-progress))
     calc(22px - 4px * var(--header-progress))
     calc(28px - 8px * var(--header-progress))
-    calc(30px - 6px * var(--header-progress));
+    calc(var(--nav-padding-left) + var(--language-shift));
   transition: gap 180ms ease-out, padding 180ms ease-out;
 }
 .site-header nav a {
@@ -155,8 +194,8 @@
   gap: 9px;
   justify-content: center;
   min-height: calc(44px - 6px * var(--header-progress));
-  padding: calc(12px - 3px * var(--header-progress))
-    calc(20px - 4px * var(--header-progress));
+  padding: calc(12px - 3px * var(--header-progress)) var(--nav-link-padding);
+  padding-left: calc(var(--nav-link-padding) - var(--language-shift));
   white-space: nowrap;
   border-radius: 18px;
   pointer-events: auto;
@@ -1072,13 +1111,13 @@ p {
   .header-corner-nav .header-corner-shape {
     left: calc(16px - 4px * var(--header-progress));
   }
+  .header-menu {
+    --nav-padding-left: calc(24px - 4px * var(--header-progress));
+    --nav-link-padding: calc(17px - 4px * var(--header-progress));
+  }
   .site-header nav {
     font-size: 12px;
-    padding-left: calc(24px - 4px * var(--header-progress));
     padding-right: calc(18px - 4px * var(--header-progress));
-  }
-  .site-header nav a {
-    padding-inline: calc(17px - 4px * var(--header-progress));
   }
   .project-layout {
     gap: 6%;
@@ -1104,13 +1143,23 @@ p {
   .site-header {
     gap: 8px;
   }
+  .header-menu {
+    --language-shift: 3px;
+    --language-inset: var(--nav-padding-left);
+    --nav-padding-left: calc(16px - 4px * var(--header-progress));
+    --nav-link-padding: calc(12px - 2px * var(--header-progress));
+  }
+  .language-toggle {
+    width: 44px;
+    font-size: 10px;
+  }
   .site-brand {
     --brand-padding-x: calc(13px - 3px * var(--header-progress));
     padding-top: calc(10px - 3px * var(--header-progress));
     padding-bottom: calc(10px - 3px * var(--header-progress));
   }
   .header-corner-brand .header-corner-shape {
-    right: calc(-16px + 4px * var(--header-progress));
+    right: calc(clamp(-16px, 160px - 50vw, 0px) + 4px * var(--header-progress));
     bottom: calc(-18px + 4px * var(--header-progress));
   }
   .header-corner-nav .header-corner-shape {
@@ -1122,15 +1171,13 @@ p {
     align-items: flex-end;
     gap: calc(6px - 2px * var(--header-progress));
     font-size: 11px;
-    padding: calc(8px - 2px * var(--header-progress))
-      calc(12px - 2px * var(--header-progress))
-      calc(12px - 4px * var(--header-progress))
-      calc(16px - 4px * var(--header-progress));
+    padding-block: calc(8px - 2px * var(--header-progress))
+      calc(12px - 4px * var(--header-progress));
+    padding-right: calc(12px - 2px * var(--header-progress));
   }
   .site-header nav a {
     min-height: calc(32px - 3px * var(--header-progress));
-    padding: calc(8px - 2px * var(--header-progress))
-      calc(12px - 2px * var(--header-progress));
+    padding-block: calc(8px - 2px * var(--header-progress));
     gap: 6px;
   }
   .projects-intro {

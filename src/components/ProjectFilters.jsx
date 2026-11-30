@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import '@fontsource-variable/fraunces/wght.css'
+import { useLanguage } from '../i18n/useLanguage'
 
 function createBlobPath(index, time = 0) {
   const phase = (index + 1) * 1.37
@@ -53,6 +54,7 @@ function FilterBlob({ kind, bounds, index, visible = true, slide = true, pathRef
 }
 
 export default function ProjectFilters({ categories, selected, onSelect }) {
+  const { t, language } = useLanguage()
   const group = useRef(null)
   const selectedPath = useRef(null)
   const hoverPath = useRef(null)
@@ -76,7 +78,7 @@ export default function ProjectFilters({ categories, selected, onSelect }) {
     buttons.forEach((button) => observer.observe(button))
     measure()
     return () => observer.disconnect()
-  }, [categories])
+  }, [categories, language])
 
   useLayoutEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -135,7 +137,7 @@ export default function ProjectFilters({ categories, selected, onSelect }) {
         className="project-filter-options"
         ref={group}
         role="group"
-        aria-label="Filtrer les projets par domaine"
+        aria-label={t('Filtrer les projets par domaine')}
         onPointerLeave={hideHover}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) hideHover()
@@ -170,8 +172,8 @@ export default function ProjectFilters({ categories, selected, onSelect }) {
               }
             }}
           >
-            <span className="filter-label-space" aria-hidden="true">{name}</span>
-            <span className="filter-label">{name}</span>
+            <span className="filter-label-space" aria-hidden="true">{t(name)}</span>
+            <span className="filter-label">{t(name)}</span>
           </button>
         ))}
       </div>

@@ -1,5 +1,6 @@
-import { Fragment, useId, useState } from 'react'
+import { Fragment, useEffect, useId, useState } from 'react'
 import { getYouTubeDescription } from '../lib/youtube'
+import { useLanguage } from '../i18n/useLanguage'
 
 function DescriptionText({ text }) {
   const result = []
@@ -25,18 +26,30 @@ function DescriptionText({ text }) {
 }
 
 export default function YouTubeDescription({ videoId }) {
+  const { language, t } = useLanguage()
   const panelId = useId()
   const [expanded, setExpanded] = useState(false)
-  const [content, setContent] = useState({ status: 'idle', description: '' })
+  const [result, setResult] = useState(null)
+  const requestKey = `${language}:${videoId}`
+  const content = result?.key === requestKey ? result : { status: 'loading', description: '' }
+
+  useEffect(() => {
+    if (!expanded) return
+    let active = true
+    getYouTubeDescription(videoId, import.meta.env.BASE_URL, language).then(
+      (description) => {
+        if (active) setResult({ key: requestKey, status: 'ready', description })
+      },
+      () => {
+        if (active) setResult({ key: requestKey, status: 'error', description: '' })
+      },
+    )
+    return () => { active = false }
+  }, [expanded, videoId, language, requestKey])
 
   function toggle() {
+    if (!expanded && content.status === 'error') setResult(null)
     setExpanded(!expanded)
-    if (expanded || content.status === 'loading' || content.status === 'ready') return
-    setContent({ status: 'loading', description: '' })
-    getYouTubeDescription(videoId, import.meta.env.BASE_URL).then(
-      (description) => setContent({ status: 'ready', description }),
-      () => setContent({ status: 'error', description: '' }),
-    )
   }
 
   return (
@@ -48,7 +61,7 @@ export default function YouTubeDescription({ videoId }) {
         aria-controls={panelId}
         onClick={toggle}
       >
-        {expanded ? 'Replier la description' : 'Afficher la description YouTube'}
+        {t(expanded ? 'Replier la description' : 'Afficher la description YouTube')}
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
         </svg>
@@ -60,23 +73,23 @@ export default function YouTubeDescription({ videoId }) {
         aria-busy={content.status === 'loading'}
         aria-live="polite"
       >
-        {content.status === 'loading' && <p>Chargement de la description…</p>}
+        {content.status === 'loading' && <p>{t('Chargement de la description…')}</p>}
         {content.status === 'ready' && (
           <p className="youtube-description-text">
             {content.description.trim()
               ? <DescriptionText text={content.description} />
-              : 'Cette vidéo ne contient pas de description.'}
+              : t('Cette vidéo ne contient pas de description.')}
           </p>
         )}
         {content.status === 'error' && (
           <p>
-            La description est indisponible pour le moment.{' '}
+            {t('La description est indisponible pour le moment.')}{' '}
             <a
               href={`https://www.youtube.com/watch?v=${videoId}`}
               target="_blank"
               rel="noopener noreferrer"
             >
-              La consulter sur YouTube
+              {t('La consulter sur YouTube')}
             </a>
           </p>
         )}

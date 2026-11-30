@@ -5,6 +5,8 @@ import YouTubeDescription from './components/YouTubeDescription'
 import { categories, projects } from './data/projects'
 import { checkRepositoryAccess, getGitHubRepository } from './lib/github'
 import { createHeaderContour } from './lib/header-shapes'
+import { localizeProject } from './lib/i18n'
+import { useLanguage } from './i18n/useLanguage'
 import epitaLogo from '../assets/img/epitalogo.png'
 import imageLogo from '../assets/img/imagelogo.png'
 import cvDocument from '../assets/pdf/cvLucas.pdf?url'
@@ -88,6 +90,7 @@ function PdfButton({ href, title, onOpen, className = 'resource-link', children 
 }
 
 function SourceCodeLink({ href, projectId }) {
+  const { t } = useLanguage()
   const repository = getGitHubRepository(href)
   const [check, setCheck] = useState({ href, status: 'checking' })
   const status = check.href === href ? check.status : 'checking'
@@ -104,7 +107,7 @@ function SourceCodeLink({ href, projectId }) {
     }
   }, [href, repository])
 
-  if (!repository) return <ResourceLink href={href}>Code source</ResourceLink>
+  if (!repository) return <ResourceLink href={href}>{t('Code source')}</ResourceLink>
 
   const labels = {
     checking: 'Vérification de l’accès…',
@@ -115,7 +118,7 @@ function SourceCodeLink({ href, projectId }) {
   return (
     <div className="source-resource">
       {status === 'public' ? (
-        <ResourceLink href={href}>Code source</ResourceLink>
+        <ResourceLink href={href}>{t('Code source')}</ResourceLink>
       ) : (
         <button
           type="button"
@@ -123,7 +126,7 @@ function SourceCodeLink({ href, projectId }) {
           disabled
           aria-describedby={statusId}
         >
-          Code source <Arrow diagonal />
+          {t('Code source')} <Arrow diagonal />
         </button>
       )}
       {status !== 'public' && (
@@ -133,7 +136,7 @@ function SourceCodeLink({ href, projectId }) {
             role="status"
             className={status === 'unavailable' ? 'source-unavailable' : undefined}
           >
-            {labels[status]}
+            {t(labels[status])}
           </span>
         </div>
       )}
@@ -142,6 +145,7 @@ function SourceCodeLink({ href, projectId }) {
 }
 
 function ProjectResources({ project, onOpen }) {
+  const { t } = useLanguage()
   const resources = [
     {
       url: project.sourceUrl,
@@ -180,19 +184,19 @@ function ProjectResources({ project, onOpen }) {
             <PdfButton
               key={resource.label}
               href={resource.url}
-              title={`${project.name} — ${resource.label}`}
+              title={`${project.name} — ${t(resource.label)}`}
               onOpen={onOpen}
             >
-              {resource.label}
+              {t(resource.label)}
             </PdfButton>
           ) : (
             <ResourceLink key={resource.label} href={resource.url}>
-              {resource.label}
+              {t(resource.label)}
             </ResourceLink>
           )
         ) : (
           <span key={resource.label} className="resource-pending">
-            {resource.label} à venir
+            {t('{label} à venir', { label: t(resource.label) })}
           </span>
         ),
       )}
@@ -210,7 +214,7 @@ function ProjectResources({ project, onOpen }) {
             })
           }
         >
-          Voir la jaquette <Arrow diagonal />
+          {t('Voir la jaquette')} <Arrow diagonal />
         </button>
       )}
     </div>
@@ -240,6 +244,7 @@ function MediaPending({ title, detail, kind = 'video' }) {
 }
 
 function CarouselArrowButton({ direction, disabled, controls, onClick }) {
+  const { t } = useLanguage()
   const [clickCount, setClickCount] = useState(0)
   const isPrevious = direction === 'previous'
 
@@ -247,7 +252,7 @@ function CarouselArrowButton({ direction, disabled, controls, onClick }) {
     <button
       type="button"
       className={`carousel-control carousel-control-${direction}`}
-      aria-label={isPrevious ? 'Illustration précédente' : 'Illustration suivante'}
+      aria-label={t(isPrevious ? 'Illustration précédente' : 'Illustration suivante')}
       aria-controls={controls}
       disabled={disabled}
       onClick={() => {
@@ -274,6 +279,7 @@ function CarouselArrowButton({ direction, disabled, controls, onClick }) {
 }
 
 function ImageCarousel({ project }) {
+  const { t } = useLanguage()
   const [index, setIndex] = useState(0)
   const media = project.media[index]
   const figureId = `${project.id}-illustration`
@@ -282,8 +288,8 @@ function ImageCarousel({ project }) {
     <div
       className="project-media image-carousel"
       role="group"
-      aria-roledescription="carrousel"
-      aria-label={`Illustrations de ${project.name}`}
+      aria-roledescription={t('carrousel')}
+      aria-label={t('Illustrations de {name}', { name: project.name })}
     >
       <figure id={figureId}>
         <div className="carousel-frame">
@@ -299,7 +305,7 @@ function ImageCarousel({ project }) {
             <div
               className="carousel-controls"
               role="group"
-              aria-label="Navigation des illustrations"
+              aria-label={t('Navigation des illustrations')}
             >
               <CarouselArrowButton
                 direction="previous"
@@ -320,14 +326,14 @@ function ImageCarousel({ project }) {
           <div
             className="carousel-dots"
             role="group"
-            aria-label="Choisir une illustration"
+            aria-label={t('Choisir une illustration')}
           >
             {project.media.map((item, position) => (
               <button
                 key={item.src}
                 type="button"
                 className="carousel-dot"
-                aria-label={`Afficher l’illustration ${position + 1} sur ${project.media.length}`}
+                aria-label={t('Afficher l’illustration {number} sur {total}', { number: position + 1, total: project.media.length })}
                 aria-current={position === index ? 'true' : undefined}
                 aria-controls={figureId}
                 onClick={() => setIndex(position)}
@@ -344,6 +350,7 @@ function ImageCarousel({ project }) {
 }
 
 function MediaPreview({ project }) {
+  const { t } = useLanguage()
   if (!project.media.length && !project.mediaKind) return null
   if (project.mediaLayout === 'carousel' && project.media.length) {
     return <ImageCarousel project={project} />
@@ -399,13 +406,15 @@ function MediaPreview({ project }) {
           ),
         )
       ) : (
-        <MediaPending title="Illustrations du projet" detail="À venir" kind="images" />
+        <MediaPending title={t('Illustrations du projet')} detail={t('À venir')} kind="images" />
       )}
     </div>
   )
 }
 
-function ProjectCard({ project, onOpen }) {
+function ProjectCard({ project: original, onOpen }) {
+  const { language, t } = useLanguage()
+  const project = localizeProject(original, language)
   const lastSpace = project.name.lastIndexOf(' ')
   const description = project.description
     .split(/\n\s*\n/)
@@ -421,7 +430,7 @@ function ProjectCard({ project, onOpen }) {
       {project.category !== 'Projets divers' && (
         <div className="project-topline">
           <span>
-            {project.number} / {project.category}
+            {project.number} / {t(project.category)}
           </span>
         </div>
       )}
@@ -444,7 +453,7 @@ function ProjectCard({ project, onOpen }) {
             )}
           </h3>
           <p className="project-description">{description}</p>
-          <ul className="tech-list" aria-label="Technologies">
+          <ul className="tech-list" aria-label={t('Technologies')}>
             {project.technologies.map((tech) => (
               <li key={tech}>{tech}</li>
             ))}
@@ -458,6 +467,7 @@ function ProjectCard({ project, onOpen }) {
 }
 
 function PreviewDialog({ selected, onClose }) {
+  const { t } = useLanguage()
   const dialog = useRef(null)
   const [pdfControls, setPdfControls] = useState(null)
   useEffect(() => {
@@ -494,16 +504,16 @@ function PreviewDialog({ selected, onClose }) {
                 className="lightbox-zoom"
                 ref={setPdfControls}
                 role="group"
-                aria-label="Zoom du document"
+                aria-label={t('Zoom du document')}
               />
               <a
                 className="lightbox-download"
                 href={selected.src}
                 download={`${selected.title}.pdf`}
-                aria-label="Télécharger le document"
-                title="Télécharger le document"
+                aria-label={t('Télécharger le document')}
+                title={t('Télécharger le document')}
               >
-                <span className="lightbox-download-label">Télécharger</span> <Arrow />
+                <span className="lightbox-download-label">{t('Télécharger')}</span> <Arrow />
               </a>
             </>
           )}
@@ -512,15 +522,15 @@ function PreviewDialog({ selected, onClose }) {
             className="lightbox-close"
             onClick={onClose}
             autoFocus
-            aria-label="Fermer l’aperçu"
+            aria-label={t('Fermer l’aperçu')}
           >
-            Fermer <span aria-hidden="true">×</span>
+            {t('Fermer')} <span aria-hidden="true">×</span>
           </button>
         </div>
       </div>
       {selected.type === 'pdf' ? (
         <Suspense
-          fallback={<p className="pdf-status" role="status">Chargement du document…</p>}
+          fallback={<p className="pdf-status" role="status">{t('Chargement du document…')}</p>}
         >
           <PdfViewer
             key={selected.src}
@@ -557,6 +567,10 @@ function HeaderShape({ side }) {
 }
 
 function SiteHeader() {
+  const { language, setLanguage, t } = useLanguage()
+  const languageLabel = language.toUpperCase()
+  const nextLanguage = language === 'fr' ? 'en' : 'fr'
+  const languageAction = language === 'fr' ? 'Passer en anglais' : 'Switch to French'
   const header = useRef(null)
 
   useEffect(() => {
@@ -564,20 +578,30 @@ function SiteHeader() {
     let progress = Math.min(previousY / 160, 1)
     let frame = null
     const element = header.current
+    const languageToggle = element.querySelector('.language-toggle')
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const shapes = [...element.querySelectorAll('[data-header-shape]')].map(
       (shape) => ({
+        element: shape,
         side: shape.dataset.headerShape,
         fill: shape.querySelector('.header-corner-fill'),
         edge: shape.querySelector('.header-corner-edge'),
       }),
     )
     const paintShapes = (y) => {
+      const button = languageToggle.getBoundingClientRect()
       for (const shape of shapes) {
+        const bounds = shape.element.getBoundingClientRect()
+        const bubble = shape.side === 'nav' && bounds.width && bounds.height ? {
+          left: (button.left - bounds.left) / bounds.width * 100,
+          width: button.width / bounds.width * 100,
+          height: button.height / bounds.height * 100,
+        } : null
         const contour = createHeaderContour(
           shape.side,
           reducedMotion.matches ? 0 : y,
           reducedMotion.matches ? 0 : progress,
+          bubble,
         )
         shape.fill.setAttribute('d', contour.fill)
         shape.edge.setAttribute('d', contour.edge)
@@ -599,12 +623,17 @@ function SiteHeader() {
 
     element.style.setProperty('--header-progress', progress.toFixed(4))
     paintShapes(previousY)
+    const resize = new ResizeObserver(() => paintShapes(previousY))
+    shapes.forEach((shape) => resize.observe(shape.element))
+    resize.observe(element.querySelector('.header-menu'))
+    resize.observe(languageToggle)
     const onMotionChange = () => paintShapes(previousY)
     window.addEventListener('scroll', onScroll, { passive: true })
     reducedMotion.addEventListener('change', onMotionChange)
     return () => {
       window.removeEventListener('scroll', onScroll)
       reducedMotion.removeEventListener('change', onMotionChange)
+      resize.disconnect()
       if (frame !== null) window.cancelAnimationFrame(frame)
     }
   }, [])
@@ -615,7 +644,7 @@ function SiteHeader() {
         <a
           className="site-brand header-corner header-corner-brand"
           href="#"
-          aria-label="robusto.studio — accueil"
+          aria-label={t('robusto.studio — accueil')}
         >
           <HeaderShape side="brand" />
           <span className="site-brand-logo">
@@ -627,26 +656,37 @@ function SiteHeader() {
           <span className="site-brand-caption-mask">
             <span className="site-brand-caption-motion">
               <span className="site-brand-caption">
-                Portfolio de Lucas Estrade
+                {t('Portfolio de Lucas Estrade')}
               </span>
             </span>
           </span>
         </a>
-        <nav
-          className="header-corner header-corner-nav"
-          aria-label="Navigation principale"
-        >
-          <HeaderShape side="nav" />
-          <a className="nav-projects" href="#projets">
-            Projets
-          </a>
-          <a className="nav-about" href="#a-propos">
-            À propos
-          </a>
-          <a className="nav-contact" href="#contact">
-            Contact
-          </a>
-        </nav>
+        <div className="header-menu header-corner">
+          <button
+            type="button"
+            className="language-toggle"
+            aria-label={`${languageLabel} — ${languageAction}`}
+            title={languageAction}
+            onClick={() => setLanguage(nextLanguage)}
+          >
+            <span>{languageLabel}</span>
+          </button>
+          <nav
+            className="header-corner header-corner-nav"
+            aria-label={t('Navigation principale')}
+          >
+            <HeaderShape side="nav" />
+            <a className="nav-projects" href="#projets">
+              {t('Projets')}
+            </a>
+            <a className="nav-about" href="#a-propos">
+              {t('À propos')}
+            </a>
+            <a className="nav-contact" href="#contact">
+              {t('Contact')}
+            </a>
+          </nav>
+        </div>
       </header>
     </div>
   )
@@ -661,6 +701,7 @@ function getHashTarget() {
 }
 
 function App() {
+  const { t } = useLanguage()
   const [category, setCategory] = useState('Tous')
   const [selected, setSelected] = useState(null)
   const [anchor, setAnchor] = useState(getHashTarget)
@@ -727,7 +768,7 @@ function App() {
   return (
     <>
       <a className="skip-link" href="#main">
-        Aller au contenu
+        {t('Aller au contenu')}
       </a>
       <SiteHeader />
       <main id="main">
@@ -738,7 +779,7 @@ function App() {
         >
           <div className="projects-intro">
             <div className="section-title">
-              <h1 id="projects-title">Projets.</h1>
+              <h1 id="projects-title">{t('Projets.')}</h1>
             </div>
           </div>
           <ProjectFilters categories={categories} selected={category} onSelect={setCategory} />
@@ -770,7 +811,7 @@ function App() {
               <div className="other-projects-banner">
                 <div className="other-projects-heading">
                   <div>
-                    <h2 id="other-projects-title">Projets divers.</h2>
+                    <h2 id="other-projects-title">{t('Projets divers.')}</h2>
                   </div>
                 </div>
               </div>
@@ -804,7 +845,7 @@ function App() {
         />
         <section id="a-propos" className="about" aria-labelledby="about-title">
           <div className="about-title">
-            <p className="about-label">À propos</p>
+            <p className="about-label">{t('À propos')}</p>
             <h2 id="about-title">
               Lucas{' '}
               <span className="about-name-end">
@@ -815,7 +856,7 @@ function App() {
                     href="https://www.epita.fr/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="EPITA — nouvel onglet"
+                    aria-label={t('EPITA — nouvel onglet')}
                   >
                     <img
                       className="about-affiliation-logo"
@@ -831,12 +872,12 @@ function App() {
                     href="https://www.epita.fr/diplome-ingenieur/cycle-ingenieur/les-majeures/#image"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Majeure IMAGE — nouvel onglet"
+                    aria-label={t('Majeure IMAGE — nouvel onglet')}
                   >
                     <img
                       className="about-affiliation-logo"
                       src={imageLogo}
-                      alt="Majeure IMAGE"
+                      alt={t('Majeure IMAGE')}
                       width="1084"
                       height="1084"
                       loading="lazy"
@@ -846,33 +887,25 @@ function App() {
               </span>
             </h2>
             <p className="about-role">
-              Élève ingénieur à EPITA · Majeure IMAGE
+              {t('Élève ingénieur à EPITA · Majeure IMAGE')}
             </p>
             <p className="about-search">
-              Je suis actuellement à la recherche d’un stage de fin d’études de 6 mois
-              à partir de février 2027 en ingénierie informatique, notamment en
-              informatique graphique, traitement d’image et systèmes numériques,
-              idéalement appliqués aux transports.
+              {t('Je suis actuellement à la recherche d’un stage de fin d’études de 6 mois à partir de février 2027 en ingénierie informatique, notamment en informatique graphique, traitement d’image et systèmes numériques, idéalement appliqués aux transports.')}
             </p>
             <PdfButton
               className="text-link"
               href={cvDocument}
-              title="CV — Lucas Estrade"
+              title={t('CV — Lucas Estrade')}
               onOpen={setSelected}
             >
-              Consulter mon CV
+              {t('Consulter mon CV')}
             </PdfButton>
           </div>
           <div className="about-copy">
             <p>
-              Curieux de plusieurs aspects de l’informatique, je suis surtout
-              intéressé par la synthèse et le traitement d’image. Cet intérêt est aussi porté
-              par mon appétence pour les arts visuels tels que la création vidéo (notamment le cinéma),
-              les jeux vidéo ou encore les logos.
+              {t('Curieux de plusieurs aspects de l’informatique, je suis surtout intéressé par la synthèse et le traitement d’image. Cet intérêt est aussi porté par mon appétence pour les arts visuels tels que la création vidéo (notamment le cinéma), les jeux vidéo ou encore les logos.')}
               <br />
-              Je suis également un grand passionné des transports en commun
-              depuis mon enfance, notamment des bus dont je collectionne les maquettes, et des métros.
-              En outre, j’aime beaucoup les sports de raquette, en particulier le tennis.
+              {t('Je suis également un grand passionné des transports en commun depuis mon enfance, notamment des bus dont je collectionne les maquettes, et des métros. En outre, j’aime beaucoup les sports de raquette, en particulier le tennis.')}
             </p>
           </div>
         </section>
@@ -880,12 +913,11 @@ function App() {
         <footer id="contact" className="contact">
           <div className="contact-top">
             <span className="availability">
-              <span className="status-dot" /> Stage de fin d’études · Février
-              2027
+              <span className="status-dot" /> {t('Stage de fin d’études · Février 2027')}
             </span>
           </div>
           <a className="contact-heading" href="mailto:pclucas@outlook.fr">
-            Me contacter
+            {t('Me contacter')}
             <Arrow diagonal />
           </a>
           <div className="contact-links">
@@ -922,7 +954,7 @@ function App() {
             <span className="footer-copyright">
               © {new Date().getFullYear()} Lucas Estrade
             </span>
-            <a href="#">Retour en haut ↑</a>
+            <a href="#">{t('Retour en haut ↑')}</a>
           </div>
         </footer>
       </main>

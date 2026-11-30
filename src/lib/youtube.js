@@ -2,9 +2,9 @@ import { isYouTubeVideoId } from './youtube-source.js'
 
 const requests = new Map()
 
-export function getYouTubeDescription(videoId, baseUrl = '/') {
+export function getYouTubeDescription(videoId, baseUrl = '/', language = 'fr') {
   if (!isYouTubeVideoId(videoId)) return Promise.reject(new Error('Vidéo invalide'))
-  const url = `${baseUrl}youtube/${videoId}.json`
+  const url = `${baseUrl}youtube/${language === 'en' ? 'en/' : ''}${videoId}.json`
   if (requests.has(url)) return requests.get(url)
 
   const controller = new AbortController()

@@ -4,6 +4,7 @@ import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
 import './PdfViewer.css'
+import { useLanguage } from '../i18n/useLanguage'
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
@@ -17,6 +18,7 @@ const options = {
 }
 
 function PdfPage({ pageNumber, width, renderWidth, scrollRoot }) {
+  const { t } = useLanguage()
   const container = useRef(null)
   const [visible, setVisible] = useState(pageNumber === 1)
   const [aspectRatio, setAspectRatio] = useState(1 / Math.SQRT2)
@@ -48,8 +50,8 @@ function PdfPage({ pageNumber, width, renderWidth, scrollRoot }) {
             pageNumber={pageNumber}
             width={renderWidth}
             devicePixelRatio={Math.min(window.devicePixelRatio || 1, 2, 2000 / renderWidth)}
-            loading={<p className="pdf-status" role="status">Chargement de la page…</p>}
-            error={<p className="pdf-status" role="alert">Cette page n’a pas pu être affichée.</p>}
+            loading={<p className="pdf-status" role="status">{t('Chargement de la page…')}</p>}
+            error={<p className="pdf-status" role="alert">{t('Cette page n’a pas pu être affichée.')}</p>}
             onLoadSuccess={(page) => {
               const viewport = page.getViewport({ scale: 1 })
               setAspectRatio(viewport.width / viewport.height)
@@ -62,6 +64,7 @@ function PdfPage({ pageNumber, width, renderWidth, scrollRoot }) {
 }
 
 export default function PdfViewer({ src, title, controlsTarget }) {
+  const { t } = useLanguage()
   const scrollRoot = useRef(null)
   const zoomAnchor = useRef(null)
   const zoomValue = useRef(100)
@@ -204,8 +207,8 @@ export default function PdfViewer({ src, title, controlsTarget }) {
         <>
           <button
             type="button"
-            aria-label="Dézoomer"
-            title="Dézoomer"
+            aria-label={t('Dézoomer')}
+            title={t('Dézoomer')}
             disabled={!numPages || !width || zoom <= 50}
             onClick={() => changeZoom(Math.max(50, zoom - 25))}
           >
@@ -214,8 +217,8 @@ export default function PdfViewer({ src, title, controlsTarget }) {
           <button
             type="button"
             className="lightbox-zoom-reset"
-            aria-label="Réinitialiser le zoom à 100 %"
-            title="Réinitialiser le zoom à 100 %"
+            aria-label={t('Réinitialiser le zoom à 100 %')}
+            title={t('Réinitialiser le zoom à 100 %')}
             disabled={!numPages || !width}
             onClick={() => changeZoom(100)}
           >
@@ -223,8 +226,8 @@ export default function PdfViewer({ src, title, controlsTarget }) {
           </button>
           <button
             type="button"
-            aria-label="Zoomer"
-            title="Zoomer"
+            aria-label={t('Zoomer')}
+            title={t('Zoomer')}
             disabled={!numPages || !width || zoom >= 300}
             onClick={() => changeZoom(Math.min(300, zoom + 25))}
           >
@@ -237,7 +240,7 @@ export default function PdfViewer({ src, title, controlsTarget }) {
         ref={scrollRoot}
         className="pdf-viewer"
         role="region"
-        aria-label={`Document PDF : ${title}`}
+        aria-label={t('Document PDF : {title}', { title })}
         tabIndex={0}
       >
         <Document
@@ -246,10 +249,10 @@ export default function PdfViewer({ src, title, controlsTarget }) {
           options={options}
           suspense={false}
           externalLinkTarget="_blank"
-          loading={<p className="pdf-status" role="status">Chargement du document…</p>}
+          loading={<p className="pdf-status" role="status">{t('Chargement du document…')}</p>}
           error={
             <p className="pdf-status" role="alert">
-              Impossible d’afficher ce document. Vous pouvez le télécharger avec le bouton en haut.
+              {t('Impossible d’afficher ce document. Vous pouvez le télécharger avec le bouton en haut.')}
             </p>
           }
           onLoadSuccess={(pdf) => setNumPages(pdf.numPages)}

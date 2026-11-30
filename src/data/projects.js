@@ -1,6 +1,8 @@
 import fastlaneLogo from '../../assets/img/fastlanelogo.png'
 import metroglLogo from '../../assets/img/metrogllogo.png'
+import metrogl2Logo from '../../assets/img/métrogl2logo.png'
 import chromauraLogo from '../../assets/img/chromauralogo.png'
+import f3dLogo from '../../assets/img/f3dlogo.png'
 import ivokSignalsLogo from '../../assets/img/ivoksignalslogo.png'
 import ivokSignalsSuccess from '../../assets/img/ivoksuccess.png'
 import ivokSignalsSuccess2 from '../../assets/img/ivoksuccess2.png'
@@ -22,6 +24,7 @@ import fastlaneSlides from '../../assets/pdf/FastlaneSlides.pdf?url'
 import ivokSignalsSlides from '../../assets/pdf/IvokSignalsSlides.pdf?url'
 import metroglManual from '../../assets/pdf/POGL___MétroGL_Manuel.pdf?url'
 import metroglSlides from '../../assets/pdf/MétroGLSlides.pdf?url'
+import metrogl2Slides from '../../assets/pdf/MétroGL2Slides.pdf?url'
 import chromauraManual from '../../assets/pdf/CFW___ChromAura_Manuel.pdf?url'
 import awakenMemoryReport from '../../assets/pdf/Anluda_Games___Rapport_de_Soutenance_3_2023.pdf?url'
 import sudokuReport from '../../assets/pdf/The_Sudo_Pacman_project___Rapport_Final.pdf?url'
@@ -100,6 +103,32 @@ export const projects = [
         type: 'youtube',
         youtubeId: 'sUi2SdhL95M',
         alt: 'Démonstration de MétroGL',
+      },
+    ],
+  },
+  {
+    id: 'metrogl-2',
+    name: 'MétroGL 2',
+    wordmark: ['MétroGL', '2'],
+    date: '2026',
+    category: 'Synthèse d’image',
+    discipline: 'Temps réel · Environnement 3D',
+    description: `Seconde version de MétroGL, avec un système d’éclairage repensé : BRDF de Lambert et de Cook–Torrance GGX,
+      sources lumineuses cylindriques approximées par LTC et ajout d’ombres.
+
+      Le ballast est désormais subdivisé et bruité dans les shaders de tessellation. Des arcs électriques et un effet de bloom
+      sur les éléments émissifs complètent le rendu.`,
+    technologies: ['C++', 'OpenGL', 'GLSL', 'Blender'],
+    tone: 'sage',
+    logo: metrogl2Logo,
+    logoFrame: { viewBox: '48 65 1435 352', width: 1522, height: 558 },
+    sourceUrl: null,
+    slidesUrl: metrogl2Slides,
+    media: [
+      {
+        type: 'youtube',
+        youtubeId: 'rq7dFl8QOMo',
+        alt: 'Démonstration de MétroGL 2',
       },
     ],
   },
@@ -183,6 +212,26 @@ export const projects = [
         alt: 'Démonstration de ChromAura',
         note:
           'N’hésitez pas à régler la qualité de la vidéo sur 1440p pour limiter les effets de la compression YouTube.',
+      },
+    ],
+  },
+  {
+    id: 'f3d-hackaton',
+    name: 'F3D Hackaton',
+    date: '2026',
+    category: 'Traitement & vision',
+    discipline: 'Traitement d’image · Post-traitement',
+    description: 'Série de shaders de post-traitement réalisés pour F3D lors du hackaton de la majeure IMAGE à l’EPITA. Les effets s’appuient sur la carte de profondeur de la scène.',
+    technologies: ['F3D', 'GLSL'],
+    tone: 'dark',
+    logo: f3dLogo,
+    logoFrame: { viewBox: '296 41 431 942', width: 1024, height: 1024 },
+    sourceUrl: 'https://github.com/AndreaIzzillo/f3d/tree/hackathon/demo',
+    media: [
+      {
+        type: 'youtube',
+        youtubeId: 'lwP6KgxDHjs',
+        alt: 'Démonstration des shaders pour F3D',
       },
     ],
   },

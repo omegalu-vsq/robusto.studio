@@ -68,6 +68,21 @@ test('failed requests can be retried when the description is reopened', async (t
   assert.equal(fetch.mock.callCount(), 2)
 })
 
+test('keeps French and English descriptions in separate caches', async (t) => {
+  const urls = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    urls.push(url)
+    return response('bilingual01', url.includes('/en/') ? 'English description' : 'Description française')
+  })
+  assert.equal(await getYouTubeDescription('bilingual01', '/portfolio/', 'fr'), 'Description française')
+  assert.equal(await getYouTubeDescription('bilingual01', '/portfolio/', 'en'), 'English description')
+  assert.equal(await getYouTubeDescription('bilingual01', '/portfolio/', 'fr'), 'Description française')
+  assert.deepEqual(urls, [
+    '/portfolio/youtube/bilingual01.json',
+    '/portfolio/youtube/en/bilingual01.json',
+  ])
+})
+
 test('rejects invalid metadata and handles an intentionally empty description', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => new Response('{'))
   await assert.rejects(getYouTubeDescription('invalid0001'))
